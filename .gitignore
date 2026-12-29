@@ -1,0 +1,9 @@
+.local/
+node_modules/
+.env
+.env.*
+*.log
+test-results/
+playwright-report/
+*.intent.json
+*.tsbuildinfo
