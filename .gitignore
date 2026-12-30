@@ -1,4 +1,6 @@
 .local/
+research/
+*.intent.private/
 node_modules/
 dist/
 *.tgz

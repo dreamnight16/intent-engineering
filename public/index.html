@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>任务工作台 · Intent Engineering</title>
+  <link rel="icon" href="/dndl/assets/favicon.svg">
+  <link rel="stylesheet" href="/dndl/tokens.css">
+  <link rel="stylesheet" href="/dndl/dndl.css">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/dndl/js/dndl.js" defer></script>
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+<a class="dndl-skip-link" href="#main">跳到主要内容</a>
+<header class="dndl-topbar" data-surface="ink">
+  <div class="dndl-container dndl-topbar__inner">
+    <a class="dndl-brand" href="/" aria-label="Intent Engineering 首页">
+      <img class="dndl-brand__mark" src="/dndl/assets/mark.svg" alt="" width="24" height="24">
+      <span class="dndl-brand__name">Intent Engineering</span>
+    </a>
+    <nav class="dndl-nav" aria-label="主导航">
+      <a class="dndl-nav__link" href="#main" aria-current="page">工作台</a>
+      <a class="dndl-nav__link" href="https://github.com/dreamnight16/intent-engineering" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+    <div class="dndl-topbar__tools">
+      <button class="dndl-btn dndl-btn--outline" id="model" type="button" data-dndl-dialog-open="#environment" aria-label="查看运行环境">
+        <svg aria-hidden="true"><use href="/dndl/assets/icons.svg#i-settings"></use></svg><span id="modelLabel">运行环境</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="dndl-container ie-main" id="main">
+  <header class="ie-page-title">
+    <h1 class="dndl-title">任务工作台</h1>
+    <button type="button" class="dndl-btn dndl-btn--outline dndl-btn--lg" id="clear">
+      <svg aria-hidden="true"><use href="/dndl/assets/icons.svg#i-plus"></use></svg>新建任务
+    </button>
+  </header>
+  <div class="ie-examples" aria-label="演示数据" id="examples">
+    <span class="dndl-meta">演示数据</span>
+  </div>
+
+  <div class="ie-work">
+    <form id="editor" class="dndl-panel ie-editor">
+      <header class="dndl-panel__head">
+        <h2 class="dndl-panel__title">任务输入</h2>
+        <span class="dndl-panel__meta" id="sourceLabel">新任务</span>
+      </header>
+      <fieldset class="dndl-panel__body ie-fields" id="fields">
+        <div class="dndl-field">
+          <label class="dndl-field__label" for="goal">你想完成什么？</label>
+          <textarea id="goal" class="dndl-textarea" rows="3" maxlength="3000" required placeholder="例如，帮我把这份会议记录整理成下周要做的事。"></textarea>
+        </div>
+        <div class="dndl-field">
+          <div class="ie-between">
+            <label class="dndl-field__label" for="material">补充材料<span class="dndl-meta">（可选）</span></label>
+            <button class="dndl-btn dndl-btn--link" type="button" id="upload">
+              <svg aria-hidden="true"><use href="/dndl/assets/icons.svg#i-upload"></use></svg>导入文件
+            </button>
+          </div>
+          <input hidden id="file" type="file" accept=".txt,.md,.csv,.tsv">
+          <textarea class="dndl-textarea" id="material" rows="5" maxlength="12000" placeholder="粘贴文字或表格，也可以导入 TXT、Markdown、CSV、TSV 文件。"></textarea>
+          <span id="materialCount" class="dndl-field__help"></span>
+        </div>
+        <div>
+          <label class="dndl-switch">
+            <input type="checkbox" id="online" aria-describedby="scope">
+            <span class="dndl-switch__track" aria-hidden="true"></span>
+            <span>允许检索公开资料</span>
+          </label>
+          <p class="dndl-meta ie-hint" id="scope"></p>
+        </div>
+      </fieldset>
+      <div class="dndl-panel__foot ie-actions">
+        <button id="start" type="submit" class="dndl-btn dndl-btn--primary dndl-btn--lg dndl-btn--block" disabled>
+          <svg aria-hidden="true"><use href="/dndl/assets/icons.svg#i-play"></use></svg><span id="runLabel">运行任务</span>
+        </button>
+        <button hidden id="cancel" class="dndl-btn dndl-btn--outline dndl-btn--lg dndl-btn--block" type="button">停止运行</button>
+      </div>
+    </form>
+
+    <section class="ie-output" aria-label="执行与交付" id="work" tabindex="-1">
+      <header class="ie-head" data-surface="ink">
+        <div class="ie-between">
+          <span class="dndl-status dndl-status--idle" id="state" role="status">待运行</span>
+          <span class="dndl-meta" id="provenance"></span>
+        </div>
+        <h2 class="dndl-h2" id="headline">还没有运行记录</h2>
+        <div id="route" class="ie-route" aria-label="已执行步骤"></div>
+      </header>
+
+      <form class="ie-question" id="question" hidden>
+        <label for="reply" class="dndl-h3" id="query"></label>
+        <div id="options" class="ie-choices"></div>
+        <div class="ie-reply">
+          <input class="dndl-input" maxlength="2000" id="reply" required placeholder="输入你的补充信息">
+          <button class="dndl-btn dndl-btn--primary dndl-btn--lg" type="submit">继续执行</button>
+        </div>
+      </form>
+
+      <div class="ie-results" data-dndl-tabs>
+        <div class="dndl-tabs" role="tablist" aria-label="任务记录">
+          <button class="dndl-tab" id="answerTab" role="tab" aria-selected="true" aria-controls="delivery">成果</button>
+          <button class="dndl-tab" id="traceTab" role="tab" aria-selected="false" aria-controls="trace">执行路径</button>
+          <button class="dndl-tab" id="reviewTab" role="tab" aria-selected="false" aria-controls="review">核验依据</button>
+        </div>
+        <section role="tabpanel" class="dndl-tabpanel" id="delivery" tabindex="0" aria-labelledby="answerTab">
+          <p id="empty" class="dndl-meta">写下想完成的事，或选择示例查看一次真实运行。</p>
+          <div class="ie-text" id="answer"></div>
+          <div id="structured"></div>
+          <div id="sources"></div>
+          <div class="ie-tools" hidden id="export">
+            <button class="dndl-btn dndl-btn--outline" type="button" data-dndl-copy="#answer" data-copy-subject="交付内容">
+              <svg aria-hidden="true"><use href="/dndl/assets/icons.svg#i-copy"></use></svg>复制成果
+            </button>
+            <button id="save" type="button" class="dndl-btn dndl-btn--outline">
+              <svg aria-hidden="true"><use href="/dndl/assets/icons.svg#i-download"></use></svg>保存文本
+            </button>
+          </div>
+        </section>
+        <section role="tabpanel" hidden class="dndl-tabpanel" id="trace" tabindex="0" aria-labelledby="traceTab">
+          <div class="dndl-timeline" id="events"></div>
+          <button class="dndl-btn dndl-btn--outline" type="button" id="log" hidden>导出运行记录</button>
+        </section>
+        <section role="tabpanel" hidden class="dndl-tabpanel" id="review" tabindex="0" aria-labelledby="reviewTab">
+          <div id="checks"></div>
+        </section>
+      </div>
+    </section>
+  </div>
+  <div role="alert" id="error" class="dndl-note dndl-note--danger" hidden></div>
+</main>
+<footer class="dndl-footer" data-surface="ink">
+  <div class="dndl-container ie-between">
+    <span>Intent Engineering · 0.1.0</span>
+    <a href="https://github.com/dreamnight16/intent-engineering" target="_blank" rel="noreferrer">查看源码与使用说明 ↗</a>
+  </div>
+</footer>
+<dialog class="dndl-dialog" id="environment" aria-labelledby="envTitle">
+  <header class="dndl-dialog__head">
+    <h2 class="dndl-dialog__title" id="envTitle">运行环境</h2>
+    <button class="dndl-btn dndl-btn--icon dndl-btn--ghost" data-dndl-dialog-close aria-label="关闭">
+      <svg aria-hidden="true"><use href="/dndl/assets/icons.svg#i-close"></use></svg>
+    </button>
+  </header>
+  <div class="dndl-dialog__body">
+    <p class="dndl-status" id="modelState"></p>
+    <p>工作台使用本机模型。未连接时仍可查看示例记录。安装 Ollama 后可运行以下命令下载推荐模型。</p>
+    <pre class="dndl-code">ollama pull qwen3:4b-instruct-2507-q4_K_M</pre>
+    <p>运行记录只留在当前页面。手动导出的记录含原始目标、材料、回答和中间产物，请谨慎分享。</p>
+    <p>联网检索默认关闭。开启后，系统可能向公开服务发送从目标和材料中提取的查询词。请勿在敏感任务中启用。</p>
+  </div>
+  <footer class="dndl-dialog__foot">
+    <button class="dndl-btn dndl-btn--outline" type="button" id="refresh">重新检测</button>
+    <button class="dndl-btn dndl-btn--dark" type="button" data-dndl-dialog-close>返回工作台</button>
+  </footer>
+</dialog>
+</body>
+</html>

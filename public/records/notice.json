@@ -1,0 +1,305 @@
+{
+  "model": "ie-qwen:4b",
+  "wish": {
+    "goal": "帮我写一条能直接发给报名者的短信，60字以内，保留时间和场地。必须包含“青禾厅”，不要编造原因。",
+    "material": "周六读书会从14:00调整到15:30，地点还是二楼青禾厅。"
+  },
+  "events": [
+    {
+      "type": "inventory",
+      "tools": [
+        {
+          "name": "library",
+          "description": "获取讨论 AI 追问与任务规划的真实论文摘记和可引用原始链接。资料已有，直接读即可。inputs=[]。收录 CLAMBER · ACL 2024、Ambig-DS · 2026 预印本、Value of Information · 2026 预印本、Magentic-One · 2024 预印本、AFlow · 2024 预印本",
+          "effect": "local",
+          "evidenceOnly": true
+        },
+        {
+          "name": "compose",
+          "description": "仅创作和编辑文字。不能代替数值比较或查询工具。需要实算或查证时，将对应工具产物作为输入。",
+          "effect": "local"
+        }
+      ]
+    },
+    {
+      "type": "plan",
+      "plan": {
+        "kind": "plan",
+        "approach": "直接根据材料撰写简洁、准确的报名短信，确保包含时间、地点和‘青禾厅’，不编造内容。",
+        "criteria": [
+          "短信内容直接发给报名者",
+          "60字以内",
+          "包含‘青禾厅’",
+          "保留时间和场地信息",
+          "不编造原因"
+        ],
+        "steps": [
+          {
+            "use": "compose",
+            "instruction": "根据提供的材料，撰写一条60字以内的短信，明确告知时间调整为15:30，地点为二楼青禾厅，不添加任何原因或额外信息。",
+            "inputs": [
+              "M"
+            ]
+          }
+        ],
+        "deliver": true
+      },
+      "firstId": 1
+    },
+    {
+      "type": "step",
+      "id": "A1",
+      "step": {
+        "use": "compose",
+        "instruction": "根据提供的材料，撰写一条60字以内的短信，明确告知时间调整为15:30，地点为二楼青禾厅，不添加任何原因或额外信息。",
+        "inputs": [
+          "M"
+        ]
+      }
+    },
+    {
+      "type": "artifact",
+      "artifact": {
+        "id": "A1",
+        "via": "compose",
+        "inputs": [
+          "M"
+        ],
+        "text": "周六读书会时间调整为15:30，地点为二楼青禾厅。"
+      }
+    },
+    {
+      "type": "review",
+      "id": "A1",
+      "checks": [
+        {
+          "name": "时间变更方向",
+          "pass": false,
+          "detail": "按原文清晰写出时间变更 14:00 → 15:30。可直接沿用材料中的时间变更短语。"
+        },
+        {
+          "name": "显式原因",
+          "pass": true,
+          "detail": "未发现额外的显式原因短语。"
+        },
+        {
+          "name": "字数上限",
+          "pass": true,
+          "detail": "除空白共 25 字，上限 60 字。"
+        },
+        {
+          "name": "原文用词",
+          "pass": true,
+          "detail": "必须包含“青禾厅”"
+        }
+      ]
+    },
+    {
+      "type": "feedback",
+      "observation": {
+        "message": "交付核验未通过。时间变更方向 — 按原文清晰写出时间变更 14:00 → 15:30。可直接沿用材料中的时间变更短语。"
+      }
+    },
+    {
+      "type": "inventory",
+      "tools": [
+        {
+          "name": "library",
+          "description": "获取讨论 AI 追问与任务规划的真实论文摘记和可引用原始链接。资料已有，直接读即可。inputs=[]。收录 CLAMBER · ACL 2024、Ambig-DS · 2026 预印本、Value of Information · 2026 预印本、Magentic-One · 2024 预印本、AFlow · 2024 预印本",
+          "effect": "local",
+          "evidenceOnly": true
+        },
+        {
+          "name": "compose",
+          "description": "仅创作和编辑文字。不能代替数值比较或查询工具。需要实算或查证时，将对应工具产物作为输入。",
+          "effect": "local"
+        }
+      ]
+    },
+    {
+      "type": "plan",
+      "plan": {
+        "kind": "plan",
+        "approach": "直接基于材料撰写简洁、准确、符合字数限制的短信，确保包含时间变更和‘青禾厅’，不编造原因。",
+        "criteria": [
+          "短信内容直接发给报名者",
+          "60字以内",
+          "包含‘青禾厅’",
+          "保留时间和场地信息",
+          "不编造原因"
+        ],
+        "steps": [
+          {
+            "use": "compose",
+            "instruction": "根据材料中的信息，撰写一条60字以内的短信，明确说明时间从14:00调整到15:30，地点为二楼青禾厅，不添加任何原因或额外说明，语言简洁直接，可直接发送给报名者。",
+            "inputs": [
+              "M"
+            ]
+          }
+        ],
+        "deliver": true
+      },
+      "firstId": 2
+    },
+    {
+      "type": "step",
+      "id": "A2",
+      "step": {
+        "use": "compose",
+        "instruction": "根据材料中的信息，撰写一条60字以内的短信，明确说明时间从14:00调整到15:30，地点为二楼青禾厅，不添加任何原因或额外说明，语言简洁直接，可直接发送给报名者。",
+        "inputs": [
+          "M"
+        ]
+      }
+    },
+    {
+      "type": "artifact",
+      "artifact": {
+        "id": "A2",
+        "via": "compose",
+        "inputs": [
+          "M"
+        ],
+        "text": "周六读书会时间调整为15:30，地点不变，仍为二楼青禾厅。"
+      }
+    },
+    {
+      "type": "review",
+      "id": "A2",
+      "checks": [
+        {
+          "name": "时间变更方向",
+          "pass": false,
+          "detail": "按原文清晰写出时间变更 14:00 → 15:30。可直接沿用材料中的时间变更短语。"
+        },
+        {
+          "name": "显式原因",
+          "pass": true,
+          "detail": "未发现额外的显式原因短语。"
+        },
+        {
+          "name": "字数上限",
+          "pass": true,
+          "detail": "除空白共 29 字，上限 60 字。"
+        },
+        {
+          "name": "原文用词",
+          "pass": true,
+          "detail": "必须包含“青禾厅”"
+        }
+      ]
+    },
+    {
+      "type": "feedback",
+      "observation": {
+        "message": "交付核验未通过。时间变更方向 — 按原文清晰写出时间变更 14:00 → 15:30。可直接沿用材料中的时间变更短语。"
+      }
+    },
+    {
+      "type": "inventory",
+      "tools": [
+        {
+          "name": "library",
+          "description": "获取讨论 AI 追问与任务规划的真实论文摘记和可引用原始链接。资料已有，直接读即可。inputs=[]。收录 CLAMBER · ACL 2024、Ambig-DS · 2026 预印本、Value of Information · 2026 预印本、Magentic-One · 2024 预印本、AFlow · 2024 预印本",
+          "effect": "local",
+          "evidenceOnly": true
+        },
+        {
+          "name": "compose",
+          "description": "仅创作和编辑文字。不能代替数值比较或查询工具。需要实算或查证时，将对应工具产物作为输入。",
+          "effect": "local"
+        }
+      ]
+    },
+    {
+      "type": "plan",
+      "plan": {
+        "kind": "plan",
+        "approach": "直接创作符合要求的短信，基于材料中明确的时间变更和地点信息，确保准确、简洁、可直接发送。",
+        "criteria": [
+          "短信内容直接发给报名者",
+          "60字以内",
+          "包含‘青禾厅’",
+          "保留时间和场地信息（明确写出时间从14:00调整到15:30）",
+          "不编造原因"
+        ],
+        "steps": [
+          {
+            "use": "compose",
+            "instruction": "写一条60字以内的短信，告知报名者周六读书会时间从14:00调整至15:30，地点仍为二楼青禾厅。必须包含‘青禾厅’，不得编造原因或添加额外信息。",
+            "inputs": [
+              "M"
+            ]
+          }
+        ],
+        "deliver": true
+      },
+      "firstId": 3
+    },
+    {
+      "type": "step",
+      "id": "A3",
+      "step": {
+        "use": "compose",
+        "instruction": "写一条60字以内的短信，告知报名者周六读书会时间从14:00调整至15:30，地点仍为二楼青禾厅。必须包含‘青禾厅’，不得编造原因或添加额外信息。",
+        "inputs": [
+          "M"
+        ]
+      }
+    },
+    {
+      "type": "artifact",
+      "artifact": {
+        "id": "A3",
+        "via": "compose",
+        "inputs": [
+          "M"
+        ],
+        "text": "周六读书会时间从14:00调整至15:30，地点仍为二楼青禾厅。"
+      }
+    },
+    {
+      "type": "review",
+      "id": "A3",
+      "checks": [
+        {
+          "name": "时间变更方向",
+          "pass": true,
+          "detail": "按原文清晰写出时间变更 14:00 → 15:30。可直接沿用材料中的时间变更短语。"
+        },
+        {
+          "name": "显式原因",
+          "pass": true,
+          "detail": "未发现额外的显式原因短语。"
+        },
+        {
+          "name": "字数上限",
+          "pass": true,
+          "detail": "除空白共 32 字，上限 60 字。"
+        },
+        {
+          "name": "原文用词",
+          "pass": true,
+          "detail": "必须包含“青禾厅”"
+        },
+        {
+          "name": "原始目标 · 模型复核",
+          "detail": "最终成果中明确写出时间变更‘14:00→15:30’，保留‘青禾厅’，未编造原因，字数为32字，符合60字以内要求，且包含‘青禾厅’。",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "type": "finish",
+      "status": "completed",
+      "output": {
+        "id": "A3",
+        "via": "compose",
+        "inputs": [
+          "M"
+        ],
+        "text": "周六读书会时间从14:00调整至15:30，地点仍为二楼青禾厅。"
+      }
+    }
+  ]
+}

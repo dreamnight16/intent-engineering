@@ -1,0 +1,219 @@
+{
+  "model": "ie-qwen:4b",
+  "wish": {
+    "goal": "为读书会挑两篇关于 AI 何时该追问用户的论文。每篇用一句话说清研究问题，附原始链接。"
+  },
+  "events": [
+    {
+      "type": "inventory",
+      "tools": [
+        {
+          "name": "library",
+          "description": "获取讨论 AI 追问与任务规划的真实论文摘记和可引用原始链接。资料已有，直接读即可。inputs=[]。收录 CLAMBER · ACL 2024、Ambig-DS · 2026 预印本、Value of Information · 2026 预印本、Magentic-One · 2024 预印本、AFlow · 2024 预印本",
+          "effect": "local",
+          "evidenceOnly": true
+        },
+        {
+          "name": "compose",
+          "description": "仅创作和编辑文字。不能代替数值比较或查询工具。需要实算或查证时，将对应工具产物作为输入。",
+          "effect": "local"
+        }
+      ]
+    },
+    {
+      "type": "plan",
+      "plan": {
+        "kind": "plan",
+        "approach": "直接从已有资料中提取符合要求的两篇论文，总结其研究问题并附链接，无需额外检索。",
+        "criteria": [
+          "两篇关于AI何时该追问用户的论文",
+          "每篇论文用一句话说清研究问题",
+          "附原始链接"
+        ],
+        "steps": [
+          {
+            "use": "compose",
+            "instruction": "从已有论文摘记中筛选两篇关于AI何时该追问用户的论文，每篇用一句话清晰表述其研究问题，并附上原始链接。确保内容准确、简洁，符合原始目标。",
+            "inputs": []
+          }
+        ],
+        "deliver": true
+      },
+      "firstId": 1
+    },
+    {
+      "type": "step",
+      "id": "A1",
+      "step": {
+        "use": "compose",
+        "instruction": "从已有论文摘记中筛选两篇关于AI何时该追问用户的论文，每篇用一句话清晰表述其研究问题，并附上原始链接。确保内容准确、简洁，符合原始目标。",
+        "inputs": []
+      }
+    },
+    {
+      "type": "artifact",
+      "artifact": {
+        "id": "A1",
+        "via": "compose",
+        "inputs": [],
+        "text": "暂无符合要求的论文摘记可供筛选。"
+      }
+    },
+    {
+      "type": "review",
+      "id": "A1",
+      "checks": [
+        {
+          "name": "引用来源",
+          "pass": false,
+          "detail": "引用了 0 个不同的已知链接，至少需要 2 个。"
+        }
+      ]
+    },
+    {
+      "type": "feedback",
+      "observation": {
+        "message": "交付核验未通过。引用来源 — 引用了 0 个不同的已知链接，至少需要 2 个。"
+      }
+    },
+    {
+      "type": "inventory",
+      "tools": [
+        {
+          "name": "library",
+          "description": "获取讨论 AI 追问与任务规划的真实论文摘记和可引用原始链接。资料已有，直接读即可。inputs=[]。收录 CLAMBER · ACL 2024、Ambig-DS · 2026 预印本、Value of Information · 2026 预印本、Magentic-One · 2024 预印本、AFlow · 2024 预印本",
+          "effect": "local",
+          "evidenceOnly": true
+        },
+        {
+          "name": "compose",
+          "description": "仅创作和编辑文字。不能代替数值比较或查询工具。需要实算或查证时，将对应工具产物作为输入。",
+          "effect": "local"
+        }
+      ]
+    },
+    {
+      "type": "plan",
+      "plan": {
+        "kind": "plan",
+        "approach": "从已有论文资料中筛选两篇关于AI何时该追问用户的论文，每篇提炼研究问题并附原始链接。",
+        "criteria": [
+          "两篇关于AI何时该追问用户的论文",
+          "每篇论文用一句话说清研究问题",
+          "附原始链接"
+        ],
+        "steps": [
+          {
+            "use": "library",
+            "instruction": "从 library 提供的论文摘记中，识别出明确涉及‘AI何时该追问用户’的研究，提取其研究问题和原始链接。",
+            "inputs": []
+          },
+          {
+            "use": "compose",
+            "instruction": "基于已有论文摘记，筛选出两篇明确讨论‘AI何时该追问用户’的研究，每篇用一句话清晰表述其研究问题，并附上原始链接。确保链接可访问且来源真实。",
+            "inputs": [
+              "A2"
+            ]
+          }
+        ],
+        "deliver": true
+      },
+      "firstId": 2
+    },
+    {
+      "type": "step",
+      "id": "A2",
+      "step": {
+        "use": "library",
+        "instruction": "从 library 提供的论文摘记中，识别出明确涉及‘AI何时该追问用户’的研究，提取其研究问题和原始链接。",
+        "inputs": []
+      }
+    },
+    {
+      "type": "artifact",
+      "artifact": {
+        "id": "A2",
+        "via": "library",
+        "inputs": [],
+        "text": "CLAMBER · ACL 2024\nhttps://aclanthology.org/2024.acl-long.578/\n用歧义分类和约 1.2 万条数据考察大模型能否识别不清晰的信息需求并提出有效问题。发现模型容易忽略歧义或产生低质量的追问。\n\nAmbig-DS · 2026 预印本\nhttps://arxiv.org/abs/2605.09698\n数据科学任务里，预测目标或评估指标不明确时，代理可能做完了错误的任务。理想条件下允许向用户追问一次能挽回部分损失，但也有过度追问。\n\nValue of Information · 2026 预印本\nhttps://arxiv.org/abs/2601.06407\n研究 AI 在不完整信息下应行动还是追问用户，把决策风险、歧义与用户付出的沟通成本放在一起考虑。\n\nMagentic-One · 2024 预印本\nhttps://arxiv.org/abs/2411.04468\n一个编排器在执行时跟踪进度，组织不同代理使用浏览器、文件等工具并在出错后重拟计划。\n\nAFlow · 2024 预印本\nhttps://arxiv.org/abs/2410.10762\n将工作流表示为代码，在可重复评估的任务上用蒙特卡洛树搜索自动寻找更优的工作流。",
+        "references": [
+          {
+            "title": "CLAMBER · ACL 2024",
+            "url": "https://aclanthology.org/2024.acl-long.578/",
+            "excerpt": "用歧义分类和约 1.2 万条数据考察大模型能否识别不清晰的信息需求并提出有效问题。发现模型容易忽略歧义或产生低质量的追问。"
+          },
+          {
+            "title": "Ambig-DS · 2026 预印本",
+            "url": "https://arxiv.org/abs/2605.09698",
+            "excerpt": "数据科学任务里，预测目标或评估指标不明确时，代理可能做完了错误的任务。理想条件下允许向用户追问一次能挽回部分损失，但也有过度追问。"
+          },
+          {
+            "title": "Value of Information · 2026 预印本",
+            "url": "https://arxiv.org/abs/2601.06407",
+            "excerpt": "研究 AI 在不完整信息下应行动还是追问用户，把决策风险、歧义与用户付出的沟通成本放在一起考虑。"
+          },
+          {
+            "title": "Magentic-One · 2024 预印本",
+            "url": "https://arxiv.org/abs/2411.04468",
+            "excerpt": "一个编排器在执行时跟踪进度，组织不同代理使用浏览器、文件等工具并在出错后重拟计划。"
+          },
+          {
+            "title": "AFlow · 2024 预印本",
+            "url": "https://arxiv.org/abs/2410.10762",
+            "excerpt": "将工作流表示为代码，在可重复评估的任务上用蒙特卡洛树搜索自动寻找更优的工作流。"
+          }
+        ]
+      }
+    },
+    {
+      "type": "step",
+      "id": "A3",
+      "step": {
+        "use": "compose",
+        "instruction": "基于已有论文摘记，筛选出两篇明确讨论‘AI何时该追问用户’的研究，每篇用一句话清晰表述其研究问题，并附上原始链接。确保链接可访问且来源真实。",
+        "inputs": [
+          "A2"
+        ]
+      }
+    },
+    {
+      "type": "artifact",
+      "artifact": {
+        "id": "A3",
+        "via": "compose",
+        "inputs": [
+          "A2"
+        ],
+        "text": "1. 研究问题：AI 在面对不完整或不明确的信息时，应何时选择行动而非向用户追问，以平衡决策风险、信息歧义与用户沟通成本。  \n链接：https://arxiv.org/abs/2601.06407\n\n2. 研究问题：在数据科学任务中，当预测目标或评估指标不明确时，AI 是否应向用户提出一次追问以纠正错误任务，以及如何避免过度追问。  \n链接：https://arxiv.org/abs/2605.09698"
+      }
+    },
+    {
+      "type": "review",
+      "id": "A3",
+      "checks": [
+        {
+          "name": "引用来源",
+          "pass": true,
+          "detail": "引用了 2 个不同的已知链接，至少需要 2 个。"
+        },
+        {
+          "name": "原始目标 · 模型复核",
+          "detail": "1. 成果中第一篇研究问题明确对应论文《Value of Information · 2026 预印本》（arXiv:2601.06407），原文指出：‘研究 AI 在不完整信息下应行动还是追问用户，把决策风险、歧义与用户付出的沟通成本放在一起考虑。’该表述与成果中‘AI 在面对不完整或不明确的信息时，应何时选择行动而非向用户追问，以平衡决策风险、信息歧义与用户沟通成本’完全一致，且引用链接正确。\n2. 成果中第二篇研究问题对应论文《Ambig-DS · 2026 预印本》（arXiv:2605.09698），原文指出：‘在数据科学任务里，预测目标或评估指标不明确时，代理可能做完了错误的任务。理想条件下允许向用户追问一次能挽回部分损失，但也有过度追问。’成果中‘在数据科学任务中，当预测目标或评估指标不明确时，AI 是否应向用户提出一次追问以纠正错误任务，以及如何避免过度追问’是对原文内容的准确概括，且引用链接正确。",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "type": "finish",
+      "status": "completed",
+      "output": {
+        "id": "A3",
+        "via": "compose",
+        "inputs": [
+          "A2"
+        ],
+        "text": "1. 研究问题：AI 在面对不完整或不明确的信息时，应何时选择行动而非向用户追问，以平衡决策风险、信息歧义与用户沟通成本。  \n链接：https://arxiv.org/abs/2601.06407\n\n2. 研究问题：在数据科学任务中，当预测目标或评估指标不明确时，AI 是否应向用户提出一次追问以纠正错误任务，以及如何避免过度追问。  \n链接：https://arxiv.org/abs/2605.09698"
+      }
+    }
+  ]
+}
