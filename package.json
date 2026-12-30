@@ -1,0 +1,39 @@
+{
+  "name": "@dreamnight16/intent-engineering",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Design and run adaptive workflows from a goal, discover capabilities and verify outcomes.",
+  "exports": {
+    ".": "./dist/index.js",
+    "./ai": "./dist/ai.js",
+    "./sources": "./dist/sources.js"
+  },
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node examples/studio/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "test": "node --test \"test/*.test.ts\"",
+    "check": "tsc --noEmit && node --check public/app.js && node tools/verify.mjs",
+    "evaluate": "node experiments/replay.ts",
+    "test:ui": "playwright test"
+  },
+  "dependencies": {
+    "@ai-sdk/openai-compatible": "3.0.112",
+    "ai": "7.1.22",
+    "papaparse": "5.7.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@ai-sdk/mcp": "2.0.122",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.0.0",
+    "@types/papaparse": "^5.3.16",
+    "typescript": "~6.0.3"
+  }
+}
