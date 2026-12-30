@@ -22,6 +22,8 @@ export interface Reference {
 
 export interface Output {
   text: string
+  /** Optional structured payload for downstream tools and host renderers. */
+  data?: unknown
   references?: readonly Reference[]
 }
 
@@ -89,7 +91,7 @@ export interface Inspection extends State {
 
 export interface Designer {
   plan(state: Planning): Promise<Proposal>
-  review(state: Inspection): Promise<Check[]>
+  review(state: Inspection, verified: readonly Check[]): Promise<Check[]>
 }
 
 export interface Invocation {

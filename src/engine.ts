@@ -1,5 +1,5 @@
 import type {
-  Answer, Artifact, Check, Config, Descriptor, Event, Inspection, Observation,
+  Answer, Artifact, Check, Config, Descriptor, Event, Inspection, Observation, Output,
   Plan, Question, Result, RunOptions, State, Step, Wish,
 } from './types.ts'
 
@@ -143,10 +143,11 @@ export function createEngine(config: Config) {
               answers: [...answers], wish: { goal: wish.goal }, criteria, revision, signal,
             })
             signal.throwIfAborted()
-            const { text, references } = typeof result === 'string' ? { text: result, references: undefined } : result
+            const { text, data, references }: Output = typeof result === 'string' ? { text: result } : result
             if (!text?.trim()) throw new Error('未产生可用内容。')
             const artifact: Artifact = Object.freeze({
-              id, via: tool.name, inputs: Object.freeze([...step.inputs]), text, references: structuredClone(references),
+              id, via: tool.name, inputs: Object.freeze([...step.inputs]), text,
+              data: structuredClone(data), references: structuredClone(references),
             })
             artifacts.push(artifact)
             emit({ type: 'artifact', artifact })
@@ -168,7 +169,7 @@ export function createEngine(config: Config) {
         const inspection: Inspection = { ...state(), candidate, evidence: traceEvidence(artifacts, candidate) }
         const checks: Check[] = [...(await config.verify?.(inspection) ?? [])]
         if (checks.every(c => c.pass)) {
-          const review = await config.designer.review(inspection)
+          const review = await config.designer.review(inspection, structuredClone(checks))
           if (!review.length) return blocked('评审没有返回结论。')
           checks.push(...review)
         }

@@ -16,6 +16,10 @@
   },
   "scripts": {
     "start": "node examples/studio/server.ts",
+    "example": "node examples/cli.ts",
+    "evaluate:live": "node experiments/live.ts",
+    "evaluate:judge": "node experiments/judge.ts",
+    "evaluate:adapt": "node experiments/adapt.ts",
     "build": "tsc -p tsconfig.build.json",
     "prepack": "npm run build",
     "test": "node --test \"test/*.test.ts\"",

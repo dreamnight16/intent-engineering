@@ -135,12 +135,14 @@ export function evidenceLinks(state: Inspection) {
 /** Count distinct retrieved URLs actually cited. This does not check entailment. */
 export function checkCitations(state: Inspection, minimum = 1): Check {
   const links = new Set(evidenceLinks(state).map(s => s.url))
+  const original = [state.wish.goal, state.wish.material, ...state.answers.map(a => a.answer)].join('\n')
+  for (const url of original.match(/https?:\/\/[^\s<>"'，。；：、）】]+/g) ?? []) links.add(url.replace(/[\]).,;!?]+$/g, ''))
   const cited = new Set((state.candidate.text.match(/https?:\/\/[^\s<>"'，。；：、）】]+/g) ?? [])
     .map(s => s.replace(/[\].,;!?]+$/g, '')).map(s => links.has(s) ? s : s.replace(/\)$/, '')))
   const unknown = [...cited].filter(s => !links.has(s))
   return {
     name: '引用来源', pass: !unknown.length && cited.size >= minimum,
     detail: unknown.length ? '以下链接不在本次证据中，请改为原始 URL。' + unknown.join('、')
-      : '实际引用 ' + cited.size + ' 个不同的检索链接，至少需要 ' + minimum + ' 个。',
+      : '引用了 ' + cited.size + ' 个不同的已知链接，至少需要 ' + minimum + ' 个。',
   }
 }
