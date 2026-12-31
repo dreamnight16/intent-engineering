@@ -42,9 +42,10 @@ function controls() {
   $('cancel').hidden = !busy
   $('start').disabled = false
   $('runLabel').textContent = model.ready ? '运行任务' : '连接本地模型'
+  $('online').closest('label').hidden = Boolean(model.localOnly)
   $('scope').textContent = $('online').checked
     ? '将向 GitHub、Crossref、MDN' + (model.web ? ' 或网页搜索服务' : '') + ' 发送检索词，请勿输入敏感内容。'
-    : '仅使用本机模型、已有材料和本地工具。'
+    : model.hint || '仅使用本机模型、已有材料和本地工具。'
 }
 
 function fresh() {
@@ -117,6 +118,11 @@ function renderAnswer(output) {
   $('empty').hidden = true
   $('export').hidden = false
   $('answer').textContent = output.text
+  const file = output.data?.file
+  const downloadable = typeof file?.content === 'string' && typeof file.name === 'string'
+    && /^[\p{L}\p{N}_ -]{1,64}\.(?:txt|md|csv|tsv|json|ics)$/u.test(file.name)
+  $('save').lastChild.textContent = downloadable ? '保存 ' + file.name : '保存文本'
+  $('save').onclick = () => downloadable ? download(file.name, file.content) : download('result.txt', output.text)
   $('answer').hidden = output.data?.kind === 'comparison'
   if ($('answer').hidden) renderTable(output.data)
   const seen = new Set()
@@ -243,6 +249,7 @@ async function example(id, item) {
   counts()
   controls()
   const version = generation
+  if (item.replay === false) return
   try {
     const response = await fetch('/records/' + id + '.json')
     if (!response.ok) throw Error()
@@ -353,7 +360,6 @@ $('clear').onclick = () => {
   $('goal').focus()
 }
 $('log').onclick = () => download('run.intent.json', JSON.stringify(run, null, 2))
-$('save').onclick = () => download('result.txt', $('answer').textContent)
 $('upload').onclick = () => $('file').click()
 $('file').onchange = async event => {
   const file = event.target.files[0]
@@ -379,4 +385,5 @@ for (const [id, item] of Object.entries(catalog)) {
   button.onclick = () => example(id, item)
   $('examples').append(button)
 }
-await Promise.all([inspect(), example('choose', catalog.choose)])
+const firstId = Object.keys(catalog)[0]
+await Promise.all([inspect(), firstId ? example(firstId, catalog[firstId]) : undefined])

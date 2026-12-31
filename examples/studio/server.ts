@@ -1,11 +1,17 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import { resolve } from 'node:path'
 import { z } from 'zod'
 import { examples, makeEngine, startLocal, status } from '../runtime.ts'
 
-const port = Number(process.env.PORT || 4781)
-const origin = 'http://127.0.0.1:' + port
+interface StudioOptions {
+  port?: number
+  examples?: Record<string, { name: string, wish: { goal: string, material?: string }, replay?: boolean }>
+  engine?: typeof makeEngine
+  localOnly?: boolean
+  hint?: string
+}
 const publicRoot = new URL('../../public/', import.meta.url)
 const types: Record<string, string> = {
   html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml',
@@ -33,7 +39,7 @@ async function body(req: IncomingMessage) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'))
 }
 
-async function stream(res: ServerResponse, request: z.infer<typeof input>, model: string) {
+async function stream(res: ServerResponse, request: z.infer<typeof input>, model: string, engine: typeof makeEngine) {
   const controller = new AbortController()
   const { signal } = controller
   const stop = () => controller.abort()
@@ -43,7 +49,7 @@ async function stream(res: ServerResponse, request: z.infer<typeof input>, model
   function send(value: unknown) {
     if (!res.destroyed) res.write(JSON.stringify(value) + '\n')
   }
-  const result = await makeEngine(model, request.online).run({ goal: request.goal, material: request.material }, {
+  const result = await engine(model, request.online).run({ goal: request.goal, material: request.material }, {
     signal,
     onEvent: send,
     ask: q => new Promise(resolve => {
@@ -66,53 +72,59 @@ async function stream(res: ServerResponse, request: z.infer<typeof input>, model
   res.end()
 }
 
-const app = createServer(async (req, res) => {
-  res.setHeader('Cache-Control', 'no-store')
-  res.setHeader('X-Content-Type-Options', 'nosniff')
-  res.setHeader('Referrer-Policy', 'no-referrer')
-  res.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'")
-  try {
-    const allowed = ['127.0.0.1:' + port, 'localhost:' + port]
-    if (!allowed.includes(req.headers.host ?? '') ||
-        (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host)) {
-      return json(res, 403, { error: '只允许本机同源访问。' })
-    }
-    const path = new URL(req.url ?? '/', origin).pathname
-    if (req.method === 'POST') {
-      if (req.headers['content-type']?.split(';')[0] !== 'application/json') return json(res, 415, { error: '需要 JSON。' })
-      const data = await body(req)
-      if (path === '/api/answer') {
-        const { id, answer } = response.parse(data)
-        const resume = pending.get(id)
-        if (!resume) return json(res, 409, { error: '提问已过期，请重新运行。' })
-        resume(answer)
-        return json(res, 200, { ok: true })
+export async function startStudio(options: StudioOptions = {}) {
+  const port = options.port ?? Number(process.env.PORT || 4781)
+  const origin = 'http://127.0.0.1:' + port
+  const app = createServer(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('Referrer-Policy', 'no-referrer')
+    res.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'")
+    try {
+      const allowed = ['127.0.0.1:' + port, 'localhost:' + port]
+      if (!allowed.includes(req.headers.host ?? '') ||
+          (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host)) {
+        return json(res, 403, { error: '只允许本机同源访问。' })
       }
-      if (path === '/api/run') {
-        const request = input.parse(data)
-        const model = await status()
-        if (!model.ready) return json(res, 503, { error: '本地模型没有就绪，请检查运行环境。' })
-        await stream(res, request, model.model)
-        return
+      const path = new URL(req.url ?? '/', origin).pathname
+      if (req.method === 'POST') {
+        if (req.headers['content-type']?.split(';')[0] !== 'application/json') return json(res, 415, { error: '需要 JSON。' })
+        const data = await body(req)
+        if (path === '/api/answer') {
+          const { id, answer } = response.parse(data)
+          const resume = pending.get(id)
+          if (!resume) return json(res, 409, { error: '提问已过期，请重新运行。' })
+          resume(answer)
+          return json(res, 200, { ok: true })
+        }
+        if (path === '/api/run') {
+          const request = input.parse(data)
+          const model = await status()
+          if (!model.ready) return json(res, 503, { error: '本地模型没有就绪，请检查运行环境。' })
+          if (options.localOnly) request.online = false
+          await stream(res, request, model.model, options.engine ?? makeEngine)
+          return
+        }
       }
-    }
-    if (req.method === 'GET') {
-      if (path === '/api/status') return json(res, 200, await status())
-      if (path === '/api/examples') return json(res, 200, examples)
-      const asset = path === '/' ? 'index.html' : path.slice(1)
-      if (/^(?:index\.html|app\.(?:js|css)|records\/[a-z]+\.json|dndl\/[\w/-]+\.(?:css|js|svg|ttf|woff2))$/.test(asset)) {
-        const data = await readFile(fileURLToPath(new URL(asset, publicRoot)))
-        res.writeHead(200, { 'Content-Type': types[asset.split('.').at(-1)!] })
-        return res.end(data)
+      if (req.method === 'GET') {
+        if (path === '/api/status') return json(res, 200, { ...await status(), localOnly: options.localOnly, hint: options.hint })
+        if (path === '/api/examples') return json(res, 200, options.examples ?? examples)
+        const asset = path === '/' ? 'index.html' : path.slice(1)
+        if (/^(?:index\.html|app\.(?:js|css)|records\/[a-z]+\.json|dndl\/[\w/-]+\.(?:css|js|svg|ttf|woff2))$/.test(asset)) {
+          const data = await readFile(fileURLToPath(new URL(asset, publicRoot)))
+          res.writeHead(200, { 'Content-Type': types[asset.split('.').at(-1)!] })
+          return res.end(data)
+        }
       }
+      json(res, 404, { error: '找不到资源。' })
+    } catch (error) {
+      if (res.headersSent) return res.end()
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return json(res, 404, { error: '找不到资源。' })
+      json(res, 400, { error: '请求有误，请检查目标和材料长度。' })
     }
-    json(res, 404, { error: '找不到资源。' })
-  } catch (error) {
-    if (res.headersSent) return res.end()
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return json(res, 404, { error: '找不到资源。' })
-    json(res, 400, { error: '请求有误，请检查目标和材料长度。' })
-  }
-})
+  })
+  await startLocal()
+  return app.listen(port, '127.0.0.1', () => console.log('Intent Engineering  ' + origin))
+}
 
-await startLocal()
-app.listen(port, '127.0.0.1', () => console.log('Intent Engineering  ' + origin))
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await startStudio()

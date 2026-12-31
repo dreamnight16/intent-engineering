@@ -62,3 +62,9 @@ export function service(planner: LanguageModel, editor: LanguageModel, note: str
 | `cancelled` | 停止等待。工具实际终止依赖它是否遵守 AbortSignal |
 
 工作台监听 IPv4 回环地址。默认不向外部搜索服务发送任务。服务端只暴露公开界面资产和示例记录。不要将示例服务直接暴露到公网。
+
+## 在本地工作台试自己的执行器
+
+从源码导入 `examples/studio/server.ts` 的 `startStudio`。传入 `{ port, engine, examples, localOnly, hint }` 即可在单独端口使用自己的引擎工厂和目标示例。工厂接收本机模型 ID 和联网开关，返回 `createEngine` 的结果。设置 `localOnly: true` 会在服务端关闭工作台的联网开关。宿主仍须自行控制插件的外部访问。
+
+自定义示例可用 `{ name, wish: { goal, material }, replay: false }`，从输入界面开始运行。通过验收后，若产物在 `data.file` 中提供 `name` 和字符串 `content`，用户可手动保存 TXT、MD、CSV、TSV、JSON 或 ICS 文件。文件内容由宿主验证，工作台不会自动打开或发送。

@@ -75,3 +75,25 @@ test('rejects foreign origins and prevents access to source, Git and local cache
   expect((await request.post('/api/run', { data: { goal: '', online: false } })).status()).toBe(400)
   expect((await request.post('/api/answer', { data: { id: crypto.randomUUID(), answer: 'yes' } })).status()).toBe(409)
 })
+
+test('a local-only host can supply a new task and a downloadable text artifact', async ({ page }) => {
+  await page.route('**/api/status', route => route.fulfill({json:{ready:true,model:'fixture',localOnly:true}}))
+  await page.route('**/api/examples', route => route.fulfill({
+    json:{ notes:{ name:'摘要', wish:{goal:'整理一份纪要'}, replay:false } },
+  }))
+  await page.route('**/api/run', route => route.fulfill({
+    contentType:'application/x-ndjson',
+    body:JSON.stringify({type:'finish',status:'completed',output:{
+      text:'纪要已生成。', data:{file:{name:'notes.md',content:'# 会议纪要'}},
+    }})+'\n',
+  }))
+  await page.goto('/')
+  await expect(page.locator('#goal')).toHaveValue('整理一份纪要')
+  await expect(page.locator('#modelLabel')).toHaveText('fixture')
+  await expect(page.locator('label.dndl-switch')).toBeHidden()
+  await page.locator('#start').click()
+  await expect(page.locator('#save')).toHaveText('保存 notes.md')
+  const downloaded = page.waitForEvent('download')
+  await page.locator('#save').click()
+  expect((await downloaded).suggestedFilename()).toBe('notes.md')
+})
