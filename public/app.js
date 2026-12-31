@@ -6,6 +6,7 @@ const names = {
   library: '查阅本地文献', web: '搜索网页', papers: '查询论文', readme: '读取文档', mdn: 'MDN 检索',
 }
 let model = { ready: false }
+let checkingModel = false
 let demo = ''
 let active
 let pauseId
@@ -40,8 +41,9 @@ function controls() {
   $('clear').disabled = busy
   $('start').hidden = busy
   $('cancel').hidden = !busy
-  $('start').disabled = false
-  $('runLabel').textContent = model.ready ? '运行任务' : '连接本地模型'
+  $('start').disabled = checkingModel
+  $('refresh').disabled = checkingModel
+  $('runLabel').textContent = checkingModel ? '正在检测本机模型…' : model.ready ? '运行任务' : '连接本地模型'
   $('online').closest('label').hidden = Boolean(model.localOnly)
   $('scope').textContent = $('online').checked
     ? '将向 GitHub、Crossref、MDN' + (model.web ? ' 或网页搜索服务' : '') + ' 发送检索词，请勿输入敏感内容。'
@@ -225,6 +227,9 @@ function render(event) {
 }
 
 async function inspect() {
+  if (checkingModel) return
+  checkingModel = true
+  controls()
   $('modelState').textContent = '正在检测本机模型…'
   try {
     const response = await fetch('/api/status')
@@ -234,8 +239,10 @@ async function inspect() {
     $('modelLabel').textContent = model.ready ? model.model : '连接模型'
   } catch {
     model.ready = false
+    $('modelLabel').textContent = '连接模型'
     $('modelState').textContent = '无法连接工作台服务，请先运行 npm start。'
   }
+  checkingModel = false
   controls()
 }
 
@@ -284,7 +291,7 @@ async function post(url, data, signal) {
 
 editor.onsubmit = async event => {
   event.preventDefault()
-  if (active) return
+  if (active || checkingModel) return
   if (!model.ready) { $('model').click(); return }
   if (!$('goal').value.trim()) { error('请写下目标。'); $('goal').focus(); return }
   fresh()

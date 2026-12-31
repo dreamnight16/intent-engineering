@@ -1,5 +1,24 @@
 import { test, expect } from '@playwright/test'
 
+test('waits for model status before offering to run or reconnect', async ({ page }) => {
+  let resume!: () => void
+  const pending = new Promise<void>(resolve => { resume = resolve })
+  await page.route('**/api/status', async route => {
+    await pending
+    await route.fulfill({ json: { ready: true, model: 'fixture' } })
+  })
+  await page.goto('/', { waitUntil: 'commit' })
+  try {
+    await page.locator('button[value="notice"]').click()
+    await expect(page.locator('#start')).toBeDisabled()
+    await expect(page.locator('#runLabel')).toHaveText('正在检测本机模型…')
+  } finally {
+    resume()
+  }
+  await expect(page.locator('#runLabel')).toHaveText('运行任务')
+  await expect(page.locator('#start')).toBeEnabled()
+})
+
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   test('record, tabs, keyboard, file input and layout at ' + viewport.width, async ({ page }) => {
     await page.setViewportSize(viewport)
