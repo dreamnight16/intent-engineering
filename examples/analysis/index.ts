@@ -54,8 +54,17 @@ export function analysisTools(raw?: string): Capability[] {
   if (!table) return []
   const { labels, metrics } = table
   const available = metrics.map(m => m.name).join('、')
-  const variants = metrics.flatMap(m => (m.lower === undefined ? [false, true] : [m.lower])
-    .map(lower => ({ ...best(labels, m, lower), name: m.name, lower })))
+  function choices(text: string, fallback: boolean) {
+    const named = metrics.filter(m => mentioned(text, m.name))
+    const scope = named.length || !fallback ? named : metrics
+    const min = /最[低小少短轻]|越[低小少短轻]越好|\b(lowest|minimum|smallest|cheapest)\b/i.test(text)
+    const max = /最(?:[高大多长]|重(?!要))|越[高大多长重]越好|\b(highest|maximum|largest|heaviest)\b/i.test(text)
+    return scope.flatMap(m => {
+      const preference = named.length === 1 && min !== max ? min : m.lower
+      return (preference === undefined ? [false, true] : [preference])
+        .map(lower => ({ ...best(labels, m, lower), name: m.name, lower }))
+    })
+  }
   return [{
     name: 'statistics', effect: 'local', evidenceOnly: true,
     description: '计算 M 表格各列的合计、均值与极值。inputs=["M"]。数值列为 ' + available,
@@ -75,10 +84,7 @@ export function analysisTools(raw?: string): Capability[] {
     async run({ wish, inputs, ask, answers }) {
       if (!inputs.some(a => a.id === 'M')) throw Error('比较需要原表，请将 M 加入 inputs。')
       const preference = answers.at(-1)?.answer || wish.goal
-      const named = variants.filter(v => mentioned(preference, v.name))
-      const simple = named.filter(v => !named.some(o => o.name === v.name && v.lower !== o.lower)
-        || (v.lower ? /低|小|少|降/.test(preference) : /高|大|多|升/.test(preference)))
-      const candidates = simple.length === 1 ? simple : variants
+      const candidates = choices(preference, true)
       const effects = new Set(candidates.map(v => JSON.stringify(v.winners)))
       let selected = candidates[0]
       if (effects.size > 1) {
@@ -87,7 +93,7 @@ export function analysisTools(raw?: string): Capability[] {
           options: candidates.map(c => c.line),
         })
         const exact = candidates.find(c => c.line === answer || c.criterion === answer)
-        const matching = candidates.filter(c => mentioned(answer, c.name))
+        const matching = choices(answer, false)
         if (!exact && matching.length !== 1) throw Error('用户补充了其他要求。单指标比较无法直接解决，请结合补充说明调整方案。')
         selected = exact ?? matching[0]
       }
@@ -100,7 +106,7 @@ export function analysisTools(raw?: string): Capability[] {
       const title = '建议选择' + selected.winners.join('、') + '。'
       return {
         text: [title, reason, '', ...comparison].join('\n'),
-        data: { kind: 'comparison', labels, metrics, winners: selected.winners, title, reason },
+        data: { kind: 'comparison', labels, metrics, winners: selected.winners, title, reason, agreed },
       }
     },
   }]

@@ -205,7 +205,7 @@ function render(event) {
       if (event.status === 'completed') {
         const question = run.events.find(e => e.type === 'question')
         const title = event.output.data?.kind === 'comparison'
-          ? (question ? '确认偏好后选出结果' : '各项标准指向同一结果')
+          ? (question ? '确认偏好后选出结果' : event.output.data.agreed === false ? '已按指定标准比较' : '各项标准指向同一结果')
           : (run.replay ? '示例成果' : '已交付成果')
         state(run.replay ? '示例记录' : '已完成', 'ok', title)
         renderAnswer(event.output)

@@ -44,6 +44,18 @@ test('explicit metric avoids questions, preserves ties and handles quoted CSV', 
   assert.equal(readTable('任意文字'), undefined)
 })
 
+test('user direction overrides defaults and only named dimensions compete', async () => {
+  assert.match(await compare({ ...comparison, goal: '找价格最高的一款' }), /^建议选择青石/)
+  assert.match(await compare({ ...comparison, goal: '价格最重要' }), /^建议选择云雀/)
+  assert.match(await compare({ ...comparison, goal: '选续航最短的型号' }), /^建议选择云雀/)
+  const result = await compare({ ...comparison, goal: '比较续航和重量，选哪款好？' }, async q => {
+    assert.equal(q.options?.length, 2)
+    assert.ok(q.options?.every(s => !s.includes('价格')))
+    return '选重量最大的'
+  })
+  assert.match(result, /^建议选择青石/)
+})
+
 const a1: Artifact = {
   id: 'A1', text: 'paper', via: 'papers', inputs: [],
   references: [{ title: 'Paper', url: 'https://example.org/p' }],
